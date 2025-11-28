@@ -23,11 +23,7 @@ class WelcomeView extends ConsumerWidget {
           _buildHeader(context, isDark),
           const SizedBox(height: 16),
 
-          // Connected Odoo Info
-          if (configState.config != null) ...[
-            _buildConnectedInfo(context, configState.config!.odooDb, isDark),
-            const SizedBox(height: 24),
-          ],
+
 
           // Suggestion Cards
           _buildSuggestions(context, ref, isDark),
@@ -85,35 +81,6 @@ class WelcomeView extends ConsumerWidget {
     );
   }
 
-  Widget _buildConnectedInfo(BuildContext context, String database, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.success.withAlpha(25),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.success.withAlpha(76)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.check_circle,
-            color: AppColors.success,
-            size: 16,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            'Connected: $database',
-            style: const TextStyle(
-              color: AppColors.success,
-              fontWeight: FontWeight.w500,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn(delay: 500.ms, duration: 600.ms);
-  }
 
   Widget _buildSuggestions(BuildContext context, WidgetRef ref, bool isDark) {
     final suggestions = [

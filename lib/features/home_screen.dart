@@ -34,6 +34,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       key: _scaffoldKey,
+      resizeToAvoidBottomInset: true,
       appBar: _buildAppBar(isDark),
       drawer: const SessionsDrawer(),
       body: const ChatScreen(),

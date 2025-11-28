@@ -54,66 +54,74 @@ class _ChatInputState extends State<ChatInput> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottomPadding),
-      child: Container(
-        constraints: const BoxConstraints(maxHeight: 120),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(
-            color: isDark ? AppColors.borderDark : AppColors.borderLight,
-          ),
+    final systemBottom = MediaQuery.of(context).viewPadding.bottom;
+    final keyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
+
+    return RepaintBoundary(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          10,
+          16,
+          keyboardVisible ? 10 : 10 + systemBottom,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            // Text Field
-            Expanded(
-              child: TextField(
-                controller: _controller,
-                focusNode: _focusNode,
-                enabled: widget.isEnabled,
-                maxLines: null,
-                textInputAction: TextInputAction.newline,
-                keyboardType: TextInputType.multiline,
-                textCapitalization: TextCapitalization.sentences,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: isDark
-                      ? AppColors.textPrimaryDark
-                      : AppColors.textPrimaryLight,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Ask BI Agent',
-                  hintStyle: TextStyle(
-                    color: isDark
-                        ? AppColors.textTertiaryDark
-                        : AppColors.textTertiaryLight,
-                    fontSize: 16,
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 14,
-                  ),
-                ),
-              ),
+        child: Container(
+          constraints: const BoxConstraints(maxHeight: 120),
+          clipBehavior: Clip.hardEdge,
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(
+              color: isDark ? AppColors.borderDark : AppColors.borderLight,
             ),
-
-            // Right side button (only show when has text or processing)
-            if (_hasText || !widget.isEnabled)
-              Padding(
-                padding: const EdgeInsets.only(right: 6, bottom: 6),
-                child: _buildRightButton(isDark),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  enabled: widget.isEnabled,
+                  minLines: 1,
+                  maxLines: 8,
+                  textInputAction: TextInputAction.newline,
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: isDark
+                        ? AppColors.textPrimaryDark
+                        : AppColors.textPrimaryLight,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Ask BI Agent',
+                    hintStyle: TextStyle(
+                      color: isDark
+                          ? AppColors.textTertiaryDark
+                          : AppColors.textTertiaryLight,
+                      fontSize: 16,
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.fromLTRB(20, 14, 8, 14),
+                  ),
+                ),
               ),
-          ],
+
+              if (_hasText || !widget.isEnabled)
+                Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: _buildRightButton(isDark),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+
 
   Widget _buildRightButton(bool isDark) {
     if (!widget.isEnabled) {

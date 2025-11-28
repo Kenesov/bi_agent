@@ -20,38 +20,49 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final ScrollController _scrollController = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    // Listen for message changes to scroll to bottom
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.listen<ChatState>(chatProvider, (previous, next) {
+        if (previous?.messages.length != next.messages.length) {
+          _scrollToBottom();
+        }
+      });
+    });
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
   }
 
   void _scrollToBottom() {
-    if (_scrollController.hasClients) {
-      Future.delayed(const Duration(milliseconds: 100), () {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      });
-    }
+    if (!_scrollController.hasClients) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scrollController.hasClients) return;
+      final target = _scrollController.position.maxScrollExtent;
+      _scrollController.animateTo(
+        target,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatProvider);
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
-    // Scroll to bottom when new messages arrive
-    ref.listen<ChatState>(chatProvider, (previous, next) {
-      if (previous?.messages.length != next.messages.length) {
-        _scrollToBottom();
-      }
-    });
-
-    return Column(
+    return Stack(
       children: [
-        // Messages Area
-        Expanded(
+        // Messages Area - fills the screen with bottom padding for input
+        Positioned.fill(
+          bottom: 76 + bottomPadding + keyboardHeight,
           child: chatState.isLoading
               ? const Center(child: CircularProgressIndicator())
               : chatState.messages.isEmpty
@@ -60,15 +71,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
 
         // Error Banner
-        if (chatState.error != null) _buildErrorBanner(chatState.error!),
+        if (chatState.error != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 76 + bottomPadding + keyboardHeight,
+            child: _buildErrorBanner(chatState.error!),
+          ),
 
-        // Chat Input
-        ChatInput(
-          onSend: (message) async {
-            // Use streaming for better UX
-            await ref.read(chatProvider.notifier).sendMessageStream(message);
-          },
-          isEnabled: !chatState.isProcessing,
+        // Chat Input - positioned at bottom with keyboard offset
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: keyboardHeight,
+          child: ChatInput(
+            onSend: (message) async {
+              await ref.read(chatProvider.notifier).sendMessageStream(message);
+            },
+            isEnabled: !chatState.isProcessing,
+          ),
         ),
       ],
     );
@@ -99,9 +120,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
         final message = chatState.messages[index];
 
-        return MessageBubble(
-          message: message,
-        ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0);
+        final isLast = index == chatState.messages.length - 1;
+        final bubble = MessageBubble(message: message);
+
+        if (isLast) {
+          return bubble.animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0);
+        }
+        return bubble;
+
       },
     );
   }
