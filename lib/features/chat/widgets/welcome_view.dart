@@ -175,7 +175,7 @@ class WelcomeView extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: () {
-            ref.read(chatProvider.notifier).sendMessage(suggestion.query);
+            ref.read(chatProvider.notifier).sendMessageStream(suggestion.query);
           },
           borderRadius: BorderRadius.circular(16),
           child: Container(

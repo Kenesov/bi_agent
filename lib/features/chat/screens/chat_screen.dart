@@ -5,6 +5,7 @@ import '../../../core/providers/chat_provider.dart';
 import '../../../core/utils/app_theme.dart';
 import '../widgets/chat_input.dart';
 import '../widgets/message_bubble.dart';
+import '../widgets/step_progress_indicator.dart';
 import '../widgets/typing_indicator.dart';
 import '../widgets/welcome_view.dart';
 
@@ -64,23 +65,36 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         // Chat Input
         ChatInput(
           onSend: (message) async {
-            await ref.read(chatProvider.notifier).sendMessage(message);
+            // Use streaming for better UX
+            await ref.read(chatProvider.notifier).sendMessageStream(message);
           },
-          isEnabled: !chatState.isSending,
+          isEnabled: !chatState.isProcessing,
         ),
       ],
     );
   }
 
   Widget _buildMessagesList(ChatState chatState) {
+    // Show progress indicator when streaming or sending
+    final showProgress = chatState.isStreaming || chatState.isSending;
+
     return ListView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      itemCount: chatState.messages.length + (chatState.isSending ? 1 : 0),
+      itemCount: chatState.messages.length + (showProgress ? 1 : 0),
       itemBuilder: (context, index) {
-        // Show typing indicator while sending
-        if (index == chatState.messages.length && chatState.isSending) {
-          return const TypingIndicator();
+        // Show progress indicator while streaming/sending
+        if (index == chatState.messages.length && showProgress) {
+          // Use StepProgressIndicator for streaming, TypingIndicator for regular sending
+          if (chatState.isStreaming) {
+            return StepProgressIndicator(
+              currentStep: chatState.currentStep,
+              stepMessage: chatState.stepMessage,
+              completedSteps: chatState.completedSteps,
+            );
+          } else {
+            return const TypingIndicator();
+          }
         }
 
         final message = chatState.messages[index];

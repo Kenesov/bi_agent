@@ -18,6 +18,9 @@ class ApiConstants {
   static String clearSession(String id) => '/sessions/$id/clear/';
   static const String sendMessage = '/sessions/send_message/';
 
+  /// SSE Streaming Endpoint
+  static const String sendMessageStream = '/api/v1/sessions/stream/';
+
   /// Messages Endpoints
   static const String messages = '/messages/';
   static String messageById(String id) => '/messages/$id/';

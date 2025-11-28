@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_service.dart';
 import '../api/dio_client.dart';
+import '../api/sse_service.dart';
 import '../models/models.dart';
+import '../models/sse_models.dart';
 import '../utils/storage_service.dart';
 
 /// Sessions State
@@ -118,46 +121,74 @@ final sessionsProvider =
 class ChatState {
   final bool isLoading;
   final bool isSending;
+  final bool isStreaming;
   final ChatSession? session;
   final List<ChatMessage> messages;
   final List<FileInfo> currentFiles;
   final String? error;
+  // Streaming state
+  final String? currentStep;
+  final String? stepMessage;
+  final List<String> completedSteps;
 
   const ChatState({
     this.isLoading = false,
     this.isSending = false,
+    this.isStreaming = false,
     this.session,
     this.messages = const [],
     this.currentFiles = const [],
     this.error,
+    this.currentStep,
+    this.stepMessage,
+    this.completedSteps = const [],
   });
 
   ChatState copyWith({
     bool? isLoading,
     bool? isSending,
+    bool? isStreaming,
     ChatSession? session,
     List<ChatMessage>? messages,
     List<FileInfo>? currentFiles,
     String? error,
+    String? currentStep,
+    String? stepMessage,
+    List<String>? completedSteps,
   }) {
     return ChatState(
       isLoading: isLoading ?? this.isLoading,
       isSending: isSending ?? this.isSending,
+      isStreaming: isStreaming ?? this.isStreaming,
       session: session ?? this.session,
       messages: messages ?? this.messages,
       currentFiles: currentFiles ?? this.currentFiles,
       error: error,
+      currentStep: currentStep,
+      stepMessage: stepMessage,
+      completedSteps: completedSteps ?? this.completedSteps,
     );
   }
+
+  /// Check if currently processing (either sending or streaming)
+  bool get isProcessing => isSending || isStreaming;
 }
 
 /// Chat Notifier
 class ChatNotifier extends StateNotifier<ChatState> {
   final ApiService _apiService;
   final StorageService _storageService;
+  final SSEService _sseService;
+  StreamSubscription<SSEEvent>? _sseSubscription;
 
-  ChatNotifier(this._apiService, this._storageService)
+  ChatNotifier(this._apiService, this._storageService, this._sseService)
       : super(const ChatState());
+
+  @override
+  void dispose() {
+    _sseSubscription?.cancel();
+    super.dispose();
+  }
 
   /// Load session with messages
   Future<void> loadSession(String sessionId) async {
@@ -270,6 +301,144 @@ class ChatNotifier extends StateNotifier<ChatState> {
     }
   }
 
+  /// Send message with SSE streaming
+  Future<bool> sendMessageStream(String message) async {
+    if (message.trim().isEmpty) return false;
+
+    // Cancel any existing subscription
+    await _sseSubscription?.cancel();
+
+    // Reset streaming state and add user message optimistically
+    final userMessage = ChatMessage(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      role: MessageRole.user,
+      content: message,
+      createdAt: DateTime.now(),
+    );
+
+    final currentMessages = List<ChatMessage>.from(state.messages);
+    currentMessages.add(userMessage);
+
+    state = state.copyWith(
+      isStreaming: true,
+      isSending: false,
+      error: null,
+      messages: currentMessages,
+      currentStep: null,
+      stepMessage: null,
+      completedSteps: [],
+    );
+
+    final completer = Completer<bool>();
+
+    _sseSubscription = _sseService
+        .sendMessageStream(
+      message: message,
+      sessionId: state.session?.id,
+    )
+        .listen(
+      (event) {
+        _handleSSEEvent(event, currentMessages);
+      },
+      onError: (error) {
+        debugPrint('SSE Stream error: $error');
+        // Remove optimistic message on error
+        currentMessages.removeLast();
+        state = state.copyWith(
+          isStreaming: false,
+          messages: currentMessages,
+          error: error.toString(),
+          currentStep: null,
+          stepMessage: null,
+        );
+        if (!completer.isCompleted) {
+          completer.complete(false);
+        }
+      },
+      onDone: () {
+        if (!completer.isCompleted) {
+          completer.complete(!state.error.toString().isNotEmpty);
+        }
+      },
+      cancelOnError: true,
+    );
+
+    return completer.future;
+  }
+
+  /// Handle individual SSE events
+  void _handleSSEEvent(SSEEvent event, List<ChatMessage> originalMessages) {
+    if (event.isStepStarted) {
+      final stepData = event.stepData;
+      if (stepData != null) {
+        state = state.copyWith(
+          currentStep: stepData.step,
+          stepMessage: stepData.message,
+        );
+      }
+    } else if (event.isStepCompleted) {
+      final stepData = event.stepData;
+      if (stepData != null) {
+        final completedSteps = List<String>.from(state.completedSteps);
+        if (!completedSteps.contains(stepData.step)) {
+          completedSteps.add(stepData.step);
+        }
+        state = state.copyWith(
+          completedSteps: completedSteps,
+          stepMessage: stepData.message,
+        );
+      }
+    } else if (event.isComplete) {
+      final completeData = event.completeData;
+      if (completeData != null) {
+        // Add assistant message
+        final assistantMessage = ChatMessage(
+          id: DateTime.now().millisecondsSinceEpoch.toString() + '_ai',
+          role: MessageRole.assistant,
+          content: completeData.response,
+          createdAt: DateTime.now(),
+        );
+
+        final newMessages = List<ChatMessage>.from(state.messages);
+        newMessages.add(assistantMessage);
+
+        // Update or set session
+        final session = state.session?.copyWith(
+              title: completeData.sessionTitle,
+              messages: newMessages,
+              messageCount: newMessages.length,
+            ) ??
+            ChatSession(
+              id: completeData.sessionId,
+              title: completeData.sessionTitle,
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+              messages: newMessages,
+              messageCount: newMessages.length,
+            );
+
+        _storageService.saveLastSessionId(completeData.sessionId);
+
+        state = ChatState(
+          session: session,
+          messages: newMessages,
+          currentFiles: completeData.files,
+        );
+      }
+    } else if (event.isError) {
+      final errorData = event.errorData;
+      // Remove optimistic message on error
+      originalMessages.removeLast();
+      state = state.copyWith(
+        isStreaming: false,
+        messages: originalMessages,
+        error: errorData?.message ?? 'Unknown error occurred',
+        currentStep: null,
+        stepMessage: null,
+      );
+    }
+  }
+
   /// Clear current chat messages
   Future<bool> clearChat() async {
     if (state.session == null) return false;
@@ -302,7 +471,8 @@ class ChatNotifier extends StateNotifier<ChatState> {
 final chatProvider = StateNotifierProvider<ChatNotifier, ChatState>((ref) {
   final apiService = ref.watch(apiServiceProvider);
   final storageService = ref.watch(storageServiceProvider);
-  return ChatNotifier(apiService, storageService);
+  final sseService = ref.watch(sseServiceProvider);
+  return ChatNotifier(apiService, storageService, sseService);
 });
 
 // ==================== Config Provider ====================
