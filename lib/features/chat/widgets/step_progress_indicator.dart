@@ -3,8 +3,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/utils/app_theme.dart';
 
 /// Step Progress Indicator widget for SSE streaming
-/// Shows the current processing step with animations
-class StepProgressIndicator extends StatelessWidget {
+/// Collapsible - shows only current step by default, tap to expand
+class StepProgressIndicator extends StatefulWidget {
   final String? currentStep;
   final String? stepMessage;
   final List<String> completedSteps;
@@ -17,185 +17,165 @@ class StepProgressIndicator extends StatelessWidget {
   });
 
   @override
+  State<StepProgressIndicator> createState() => _StepProgressIndicatorState();
+}
+
+class _StepProgressIndicatorState extends State<StepProgressIndicator> {
+  bool _isExpanded = false;
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // AI Avatar
-          _buildAvatar(),
-          const SizedBox(width: 12),
-
-          // Progress Container
-          Flexible(
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.assistantBubbleDark
-                    : AppColors.assistantBubbleLight,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(16),
-                  topRight: Radius.circular(16),
-                  bottomLeft: Radius.circular(4),
-                  bottomRight: Radius.circular(16),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Current step with message
-                  if (stepMessage != null) ...[
-                    _buildCurrentStep(context, isDark),
-                    if (_hasSteps) ...[
-                      const SizedBox(height: 12),
-                      _buildStepsList(context, isDark),
-                    ],
-                  ] else ...[
-                    _buildLoadingDots(isDark),
-                  ],
-                ],
-              ),
-            ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0),
+      padding: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _isExpanded = !_isExpanded;
+          });
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isDark ? AppColors.borderDark : AppColors.borderLight,
+            ),
           ),
-        ],
-      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header row with current step
+              _buildHeader(isDark),
+
+              // Expandable step list
+              AnimatedCrossFade(
+                firstChild: const SizedBox.shrink(),
+                secondChild: _buildExpandedSteps(isDark),
+                crossFadeState: _isExpanded
+                    ? CrossFadeState.showSecond
+                    : CrossFadeState.showFirst,
+                duration: const Duration(milliseconds: 200),
+              ),
+            ],
+          ),
+        ),
+      ).animate().fadeIn(duration: 200.ms),
     );
   }
 
-  bool get _hasSteps => completedSteps.isNotEmpty || currentStep != null;
-
-  Widget _buildAvatar() {
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: const Icon(
-        Icons.smart_toy_outlined,
-        color: Colors.white,
-        size: 20,
-      ),
-    )
-        .animate(onPlay: (controller) => controller.repeat())
-        .shimmer(duration: 1500.ms, color: Colors.white24);
-  }
-
-  Widget _buildCurrentStep(BuildContext context, bool isDark) {
+  Widget _buildHeader(bool isDark) {
     return Row(
       children: [
-        // Animated spinner
+        // Spinner
         SizedBox(
-          width: 20,
-          height: 20,
+          width: 16,
+          height: 16,
           child: CircularProgressIndicator(
             strokeWidth: 2,
             valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
           ),
         ),
         const SizedBox(width: 12),
+
+        // Message
         Expanded(
           child: Text(
-            stepMessage ?? 'Processing...',
+            widget.stepMessage ?? 'Processing...',
             style: TextStyle(
               fontSize: 14,
               color: isDark
                   ? AppColors.textPrimaryDark
                   : AppColors.textPrimaryLight,
-              fontWeight: FontWeight.w500,
             ),
-          ).animate().fadeIn(duration: 200.ms),
+          ),
+        ),
+
+        // Expand/collapse icon
+        Icon(
+          _isExpanded ? Icons.expand_less : Icons.expand_more,
+          size: 20,
+          color: isDark
+              ? AppColors.textTertiaryDark
+              : AppColors.textTertiaryLight,
         ),
       ],
     );
   }
 
-  Widget _buildStepsList(BuildContext context, bool isDark) {
+  Widget _buildExpandedSteps(bool isDark) {
     final allSteps = ['supervisor', 'worker', 'formatting'];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: allSteps.asMap().entries.map((entry) {
-        final index = entry.key;
-        final step = entry.value;
-        final isCompleted = completedSteps.contains(step);
-        final isCurrent = currentStep == step;
-        final isPending = !isCompleted && !isCurrent;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: allSteps.map((step) {
+          final isCompleted = widget.completedSteps.contains(step);
+          final isCurrent = widget.currentStep == step;
+          final stepInfo = _getStepInfo(step);
 
-        return Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: _buildStepItem(
-            context,
-            step: step,
-            isCompleted: isCompleted,
-            isCurrent: isCurrent,
-            isPending: isPending,
-            isDark: isDark,
-            index: index,
-          ),
-        );
-      }).toList(),
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                // Status icon
+                _buildStepIcon(isCompleted, isCurrent, isDark),
+                const SizedBox(width: 10),
+
+                // Step name
+                Text(
+                  stepInfo.name,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: isCompleted
+                        ? AppColors.success
+                        : isCurrent
+                            ? (isDark
+                                ? AppColors.textPrimaryDark
+                                : AppColors.textPrimaryLight)
+                            : (isDark
+                                ? AppColors.textTertiaryDark
+                                : AppColors.textTertiaryLight),
+                    fontWeight: isCurrent ? FontWeight.w500 : FontWeight.normal,
+                  ),
+                ),
+
+                // Status text
+                if (isCompleted) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    'Done',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.success,
+                    ),
+                  ),
+                ] else if (isCurrent) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    'In progress...',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark
+                          ? AppColors.textTertiaryDark
+                          : AppColors.textTertiaryLight,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 
-  Widget _buildStepItem(
-    BuildContext context, {
-    required String step,
-    required bool isCompleted,
-    required bool isCurrent,
-    required bool isPending,
-    required bool isDark,
-    required int index,
-  }) {
-    final stepInfo = _getStepInfo(step);
-
-    return Row(
-      children: [
-        // Status icon
-        _buildStepIcon(
-          isCompleted: isCompleted,
-          isCurrent: isCurrent,
-          isDark: isDark,
-        ),
-        const SizedBox(width: 10),
-        // Step icon
-        Icon(
-          stepInfo.icon,
-          size: 16,
-          color: _getStepColor(isCompleted, isCurrent, isPending, isDark),
-        ),
-        const SizedBox(width: 8),
-        // Step name
-        Text(
-          stepInfo.name,
-          style: TextStyle(
-            fontSize: 13,
-            color: _getStepColor(isCompleted, isCurrent, isPending, isDark),
-            fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
-          ),
-        ),
-      ],
-    )
-        .animate()
-        .fadeIn(delay: Duration(milliseconds: index * 100), duration: 200.ms)
-        .slideX(begin: -0.05, end: 0);
-  }
-
-  Widget _buildStepIcon({
-    required bool isCompleted,
-    required bool isCurrent,
-    required bool isDark,
-  }) {
+  Widget _buildStepIcon(bool isCompleted, bool isCurrent, bool isDark) {
     if (isCompleted) {
       return Container(
         width: 18,
@@ -209,7 +189,7 @@ class StepProgressIndicator extends StatelessWidget {
           size: 12,
           color: Colors.white,
         ),
-      ).animate().scale(duration: 200.ms, curve: Curves.elasticOut);
+      );
     } else if (isCurrent) {
       return SizedBox(
         width: 18,
@@ -234,97 +214,22 @@ class StepProgressIndicator extends StatelessWidget {
     }
   }
 
-  Color _getStepColor(
-    bool isCompleted,
-    bool isCurrent,
-    bool isPending,
-    bool isDark,
-  ) {
-    if (isCompleted) {
-      return AppColors.success;
-    } else if (isCurrent) {
-      return isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    } else {
-      return isDark ? AppColors.textTertiaryDark : AppColors.textTertiaryLight;
-    }
-  }
-
-  Widget _buildLoadingDots(bool isDark) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _buildDot(0, isDark),
-        const SizedBox(width: 4),
-        _buildDot(1, isDark),
-        const SizedBox(width: 4),
-        _buildDot(2, isDark),
-      ],
-    );
-  }
-
-  Widget _buildDot(int index, bool isDark) {
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.textSecondaryDark
-            : AppColors.textSecondaryLight,
-        shape: BoxShape.circle,
-      ),
-    )
-        .animate(onPlay: (controller) => controller.repeat())
-        .fadeIn(
-          delay: Duration(milliseconds: index * 150),
-          duration: 400.ms,
-        )
-        .fadeOut(
-          delay: Duration(milliseconds: 400 + index * 150),
-          duration: 400.ms,
-        )
-        .slideY(
-          begin: 0,
-          end: -0.3,
-          delay: Duration(milliseconds: index * 150),
-          duration: 300.ms,
-        )
-        .then()
-        .slideY(
-          begin: -0.3,
-          end: 0,
-          duration: 300.ms,
-        );
-  }
-
   _StepInfo _getStepInfo(String step) {
     switch (step) {
       case 'supervisor':
-        return _StepInfo(
-          name: 'Analyzing',
-          icon: Icons.psychology_outlined,
-        );
+        return _StepInfo(name: 'Analyzing request');
       case 'worker':
-        return _StepInfo(
-          name: 'Processing',
-          icon: Icons.analytics_outlined,
-        );
+        return _StepInfo(name: 'Processing data');
       case 'formatting':
-        return _StepInfo(
-          name: 'Formatting',
-          icon: Icons.format_align_left_outlined,
-        );
+        return _StepInfo(name: 'Formatting response');
       default:
-        return _StepInfo(
-          name: step,
-          icon: Icons.circle_outlined,
-        );
+        return _StepInfo(name: step);
     }
   }
 }
 
 class _StepInfo {
   final String name;
-  final IconData icon;
 
-  _StepInfo({required this.name, required this.icon});
+  _StepInfo({required this.name});
 }

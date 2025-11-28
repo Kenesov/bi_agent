@@ -1,60 +1,64 @@
 import 'package:flutter/material.dart';
 
-/// App Colors
+/// App Colors - ChatGPT Style
 class AppColors {
   AppColors._();
 
-  // Primary Colors
-  static const Color primary = Color(0xFF6366F1); // Indigo
-  static const Color primaryLight = Color(0xFF818CF8);
-  static const Color primaryDark = Color(0xFF4F46E5);
+  // Primary Colors - ChatGPT Green
+  static const Color primary = Color(0xFF10A37F);
+  static const Color primaryLight = Color(0xFF1ED9A4);
+  static const Color primaryDark = Color(0xFF0D8A6A);
 
   // Secondary Colors
-  static const Color secondary = Color(0xFF10B981); // Emerald
-  static const Color secondaryLight = Color(0xFF34D399);
-  static const Color secondaryDark = Color(0xFF059669);
+  static const Color secondary = Color(0xFF10A37F);
+  static const Color secondaryLight = Color(0xFF1ED9A4);
+  static const Color secondaryDark = Color(0xFF0D8A6A);
 
   // Background Colors - Light
-  static const Color backgroundLight = Color(0xFFF8FAFC);
-  static const Color surfaceLight = Color(0xFFFFFFFF);
+  static const Color backgroundLight = Color(0xFFFFFFFF);
+  static const Color surfaceLight = Color(0xFFF7F7F8);
   static const Color cardLight = Color(0xFFFFFFFF);
 
-  // Background Colors - Dark
-  static const Color backgroundDark = Color(0xFF0F172A);
-  static const Color surfaceDark = Color(0xFF1E293B);
-  static const Color cardDark = Color(0xFF334155);
+  // Background Colors - Dark (ChatGPT style)
+  static const Color backgroundDark = Color(0xFF212121);
+  static const Color surfaceDark = Color(0xFF2F2F2F);
+  static const Color cardDark = Color(0xFF3A3A3A);
 
   // Text Colors - Light
-  static const Color textPrimaryLight = Color(0xFF1E293B);
-  static const Color textSecondaryLight = Color(0xFF64748B);
-  static const Color textTertiaryLight = Color(0xFF94A3B8);
+  static const Color textPrimaryLight = Color(0xFF1A1A1A);
+  static const Color textSecondaryLight = Color(0xFF6B6B6B);
+  static const Color textTertiaryLight = Color(0xFF9A9A9A);
 
   // Text Colors - Dark
-  static const Color textPrimaryDark = Color(0xFFF1F5F9);
-  static const Color textSecondaryDark = Color(0xFF94A3B8);
-  static const Color textTertiaryDark = Color(0xFF64748B);
+  static const Color textPrimaryDark = Color(0xFFECECEC);
+  static const Color textSecondaryDark = Color(0xFFACACAC);
+  static const Color textTertiaryDark = Color(0xFF8E8E8E);
 
   // Status Colors
-  static const Color success = Color(0xFF22C55E);
+  static const Color success = Color(0xFF10A37F);
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFEF4444);
   static const Color info = Color(0xFF3B82F6);
 
   // Chat Colors
-  static const Color userBubble = Color(0xFF6366F1);
+  static const Color userBubble = Color(0xFF10A37F);
   static const Color userBubbleText = Color(0xFFFFFFFF);
-  static const Color assistantBubbleLight = Color(0xFFF1F5F9);
-  static const Color assistantBubbleDark = Color(0xFF1E293B);
-  static const Color assistantBubbleTextLight = Color(0xFF1E293B);
-  static const Color assistantBubbleTextDark = Color(0xFFF1F5F9);
+  static const Color assistantBubbleLight = Colors.transparent;
+  static const Color assistantBubbleDark = Colors.transparent;
+  static const Color assistantBubbleTextLight = Color(0xFF1A1A1A);
+  static const Color assistantBubbleTextDark = Color(0xFFECECEC);
 
   // Border Colors
-  static const Color borderLight = Color(0xFFE2E8F0);
-  static const Color borderDark = Color(0xFF334155);
+  static const Color borderLight = Color(0xFFE5E5E5);
+  static const Color borderDark = Color(0xFF3A3A3A);
 
   // Divider Colors
-  static const Color dividerLight = Color(0xFFE2E8F0);
-  static const Color dividerDark = Color(0xFF334155);
+  static const Color dividerLight = Color(0xFFE5E5E5);
+  static const Color dividerDark = Color(0xFF3A3A3A);
+
+  // Input Colors
+  static const Color inputBackgroundLight = Color(0xFFF7F7F8);
+  static const Color inputBackgroundDark = Color(0xFF2F2F2F);
 }
 
 /// App Theme
@@ -80,11 +84,11 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         elevation: 0,
         centerTitle: true,
-        backgroundColor: AppColors.surfaceLight,
+        backgroundColor: AppColors.backgroundLight,
         foregroundColor: AppColors.textPrimaryLight,
         titleTextStyle: TextStyle(
           color: AppColors.textPrimaryLight,
-          fontSize: 18,
+          fontSize: 17,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -92,31 +96,31 @@ class AppTheme {
         color: AppColors.cardLight,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           side: const BorderSide(color: AppColors.borderLight),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceLight,
+        fillColor: AppColors.inputBackgroundLight,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(24),
           borderSide: const BorderSide(color: AppColors.borderLight),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(24),
           borderSide: const BorderSide(color: AppColors.borderLight),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(24),
           borderSide: const BorderSide(color: AppColors.error),
         ),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         hintStyle: const TextStyle(color: AppColors.textTertiaryLight),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -224,11 +228,11 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         elevation: 0,
         centerTitle: true,
-        backgroundColor: AppColors.surfaceDark,
+        backgroundColor: AppColors.backgroundDark,
         foregroundColor: AppColors.textPrimaryDark,
         titleTextStyle: TextStyle(
           color: AppColors.textPrimaryDark,
-          fontSize: 18,
+          fontSize: 17,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -236,31 +240,31 @@ class AppTheme {
         color: AppColors.cardDark,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           side: const BorderSide(color: AppColors.borderDark),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceDark,
+        fillColor: AppColors.inputBackgroundDark,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(24),
           borderSide: const BorderSide(color: AppColors.borderDark),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(24),
           borderSide: const BorderSide(color: AppColors.borderDark),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(24),
           borderSide: const BorderSide(color: AppColors.error),
         ),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         hintStyle: const TextStyle(color: AppColors.textTertiaryDark),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(

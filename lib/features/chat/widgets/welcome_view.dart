@@ -13,11 +13,11 @@ class WelcomeView extends ConsumerWidget {
     final configState = ref.watch(configProvider);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: 40),
+          const SizedBox(height: 32),
 
           // Logo & Welcome
           _buildHeader(context, isDark),
@@ -26,7 +26,7 @@ class WelcomeView extends ConsumerWidget {
           // Connected Odoo Info
           if (configState.config != null) ...[
             _buildConnectedInfo(context, configState.config!.odooDb, isDark),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
           ],
 
           // Suggestion Cards
@@ -40,41 +40,41 @@ class WelcomeView extends ConsumerWidget {
     return Column(
       children: [
         Container(
-          width: 80,
-          height: 80,
+          width: 64,
+          height: 64,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               colors: [AppColors.primary, AppColors.primaryDark],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.3),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
+                color: AppColors.primary.withAlpha(76),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
           child: const Icon(
             Icons.analytics_outlined,
-            size: 40,
+            size: 32,
             color: Colors.white,
           ),
         ).animate().fadeIn(duration: 600.ms).scale(delay: 200.ms, duration: 400.ms),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
         Text(
-          'Welcome to BI Agent',
+          'BI Agent',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
           textAlign: TextAlign.center,
         ).animate().fadeIn(delay: 300.ms, duration: 600.ms),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(
           'Ask me anything about your Odoo ERP data',
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: isDark
                     ? AppColors.textSecondaryDark
                     : AppColors.textSecondaryLight,
@@ -87,11 +87,11 @@ class WelcomeView extends ConsumerWidget {
 
   Widget _buildConnectedInfo(BuildContext context, String database, bool isDark) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.success.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.success.withOpacity(0.3)),
+        color: AppColors.success.withAlpha(25),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.success.withAlpha(76)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -99,14 +99,15 @@ class WelcomeView extends ConsumerWidget {
           const Icon(
             Icons.check_circle,
             color: AppColors.success,
-            size: 18,
+            size: 16,
           ),
           const SizedBox(width: 8),
           Text(
-            'Connected to: $database',
+            'Connected: $database',
             style: const TextStyle(
               color: AppColors.success,
               fontWeight: FontWeight.w500,
+              fontSize: 13,
             ),
           ),
         ],
@@ -147,11 +148,11 @@ class WelcomeView extends ConsumerWidget {
       children: [
         Text(
           'Try asking:',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
         ).animate().fadeIn(delay: 600.ms),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         ...suggestions.asMap().entries.map((entry) {
           final index = entry.key;
           final suggestion = entry.value;
@@ -169,19 +170,19 @@ class WelcomeView extends ConsumerWidget {
     int index,
   ) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: () {
             ref.read(chatProvider.notifier).sendMessageStream(suggestion.query);
           },
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: isDark ? AppColors.borderDark : AppColors.borderLight,
               ),
@@ -191,34 +192,36 @@ class WelcomeView extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: suggestion.color.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    color: suggestion.color.withAlpha(25),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
                     suggestion.icon,
                     color: suggestion.color,
-                    size: 24,
+                    size: 22,
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         suggestion.title,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         suggestion.query,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: isDark
-                                  ? AppColors.textSecondaryDark
-                                  : AppColors.textSecondaryLight,
-                            ),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: isDark
+                              ? AppColors.textSecondaryDark
+                              : AppColors.textSecondaryLight,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -227,7 +230,7 @@ class WelcomeView extends ConsumerWidget {
                 ),
                 Icon(
                   Icons.arrow_forward_ios,
-                  size: 16,
+                  size: 14,
                   color: isDark
                       ? AppColors.textTertiaryDark
                       : AppColors.textTertiaryLight,
@@ -239,7 +242,7 @@ class WelcomeView extends ConsumerWidget {
       ),
     )
         .animate()
-        .fadeIn(delay: Duration(milliseconds: 700 + index * 100))
+        .fadeIn(delay: Duration(milliseconds: 700 + index * 80))
         .slideX(begin: 0.1, end: 0);
   }
 }

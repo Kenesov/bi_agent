@@ -80,7 +80,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     return ListView.builder(
       controller: _scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       itemCount: chatState.messages.length + (showProgress ? 1 : 0),
       itemBuilder: (context, index) {
         // Show progress indicator while streaming/sending
@@ -98,11 +98,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         }
 
         final message = chatState.messages[index];
-        final isLast = index == chatState.messages.length - 1;
 
         return MessageBubble(
           message: message,
-          files: isLast && message.isAssistant ? chatState.currentFiles : null,
         ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0);
       },
     );
