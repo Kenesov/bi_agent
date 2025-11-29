@@ -20,19 +20,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final ScrollController _scrollController = ScrollController();
 
   @override
-  void initState() {
-    super.initState();
-    // Listen for message changes to scroll to bottom
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.listen<ChatState>(chatProvider, (previous, next) {
-        if (previous?.messages.length != next.messages.length) {
-          _scrollToBottom();
-        }
-      });
-    });
-  }
-
-  @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
@@ -55,6 +42,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatProvider);
+
+    // Listen for message changes to scroll to bottom
+    ref.listen<ChatState>(chatProvider, (previous, next) {
+      if (previous?.messages.length != next.messages.length) {
+        _scrollToBottom();
+      }
+    });
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
@@ -136,7 +130,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      color: AppColors.error.withOpacity(0.1),
+      color: AppColors.error.withValues(alpha: 0.1),
       child: Row(
         children: [
           const Icon(Icons.error_outline, color: AppColors.error, size: 20),

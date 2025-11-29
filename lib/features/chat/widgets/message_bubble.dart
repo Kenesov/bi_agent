@@ -375,15 +375,37 @@ class MessageBubble extends StatelessWidget {
       onTapLink: (text, href, title) async {
         if (href == null) return;
 
-        // Check if it's a file link
-        if (href.startsWith('/media/') || href.startsWith('/exports/')) {
-          final fullUrl = '${ApiConstants.baseUrl}$href';
-          await _downloadAndOpenFile(context, fullUrl, text);
+        // Check if it's a file link (relative or full URL with media/exports)
+        final isFileLink = href.startsWith('/media/') ||
+                           href.startsWith('/exports/') ||
+                           href.contains('/media/') ||
+                           href.contains('/exports/');
+
+        if (isFileLink) {
+          // Build full URL if relative path
+          final fullUrl = href.startsWith('http')
+              ? href
+              : '${ApiConstants.baseUrl}$href';
+
+          // Extract filename from URL
+          final fileName = Uri.parse(fullUrl).pathSegments.last;
+          await _downloadAndOpenFile(context, fullUrl, fileName);
         } else if (href.startsWith('http')) {
-          // External URL
+          // External URL - open in browser
           final uri = Uri.parse(href);
-          if (await canLaunchUrl(uri)) {
+          try {
             await launchUrl(uri, mode: LaunchMode.externalApplication);
+          } catch (e) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Could not open link: $href'),
+                  behavior: SnackBarBehavior.floating,
+                  backgroundColor: AppColors.error,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              );
+            }
           }
         }
       },

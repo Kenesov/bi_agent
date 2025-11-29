@@ -3,7 +3,7 @@ class ApiConstants {
   ApiConstants._();
 
   /// Base URL
-  static const String baseUrl = 'https://localagent.diyarbek.uz';
+  static const String baseUrl = 'https://biagent.diyarbek.uz';
   static const String apiVersion = '/api/v1';
   static String get apiUrl => '$baseUrl$apiVersion';
 
