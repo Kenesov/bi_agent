@@ -10,11 +10,20 @@ import 'features/home_screen.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: AppColors.backgroundDark,  // dark mode foniga mos
+      systemNavigationBarIconBrightness: Brightness.light, // oq ikonlar
+      systemNavigationBarContrastEnforced: false,          // MUHIM!
+    ),
+  );
   // Set preferred orientations
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+
+
 
   runApp(
     const ProviderScope(
