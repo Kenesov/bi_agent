@@ -250,7 +250,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const Icon(Icons.code, size: 16, color: AppColors.primary),
             const SizedBox(width: 4),
             Text(
-              'AralTech',
+              'Vitality',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
